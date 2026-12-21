@@ -29,8 +29,11 @@ class BriefFlowTest < ApplicationSystemTestCase
     log_in_as(brand.store_user)
     visit inbox_path(brief.deliveries.first)
     assert_text "Confirm the alarms are off before opening."
-    %w[received read understood in_progress done].each do |step|
+    # Wait for each step to be saved and the page replaced before the next click,
+    # so Capybara never holds a button that Turbo is about to swap out.
+    %w[received read understood in_progress done].each_with_index do |step, index|
       click_button I18n.t("morocco.awareness.actions.#{step}", locale: :en)
+      assert_selector ".stepper__step.is-done", count: index + 1
     end
 
     # A previous step can leave the same saved flash while the final fetch is pending.
