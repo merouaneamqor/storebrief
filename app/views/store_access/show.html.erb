@@ -1,0 +1,118 @@
+<% content_for :title, "#{t('store_access.title')} · #{@store.name} · Vazivo" %>
+<header class="radar-head">
+  <div>
+    <p class="meta"><%= link_to t("store_access.all_stores"), store_access_index_path %></p>
+    <h1><%= t("store_access.title") %> · <%= @store.name %></h1>
+    <p class="meta"><%= t("store_access.lede", days: Vazivo::StoreAccess::TEMPORARY_ACCESS.in_days.to_i) %></p>
+  </div>
+</header>
+
+<% if @new_link %>
+  <section class="panel store-access__new" id="new-access-link" aria-labelledby="new-link-title">
+    <h2 class="section-title" id="new-link-title">
+      <%= t(@new_link.poster? ? "store_access.links.poster_ready" : "store_access.links.personal_ready", name: @new_link.first_name) %>
+    </h2>
+    <div class="store-access__share">
+      <%= store_access_qr(@new_link_url) %>
+      <div>
+        <p class="meta"><%= t(@new_link.poster? ? "store_access.links.poster_help" : "store_access.links.personal_help") %></p>
+        <input type="text" readonly value="<%= @new_link_url %>" class="store-access__url" aria-label="<%= t('store_access.links.url_label') %>">
+        <p class="meta"><%= t("store_access.links.shown_once") %></p>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<% if @requests.any? %>
+  <section class="panel" aria-labelledby="access-requests-title">
+    <h2 class="section-title" id="access-requests-title"><%= t("store_access.requests.title", n: @requests.size) %></h2>
+    <ul class="list">
+      <% @requests.each do |request_record| %>
+        <li id="access-request-<%= request_record.id %>">
+          <div>
+            <strong><%= request_record.first_name %></strong>
+            <div class="meta"><%= t("store_access.requests.asked", time: morocco_due_label(request_record.created_at)) %></div>
+          </div>
+          <div class="store-access__actions">
+            <%= button_to t("store_access.requests.approve"), approve_store_access_request_path(@store, request_record), class: "btn btn--primary" %>
+            <%= button_to t("store_access.requests.reject"), reject_store_access_request_path(@store, request_record), class: "btn" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<section class="panel" aria-labelledby="personal-link-title">
+  <h2 class="section-title" id="personal-link-title"><%= t("store_access.links.personal_title") %></h2>
+  <p class="meta"><%= t("store_access.links.personal_lede", hours: StoreAccessLink::PERSONAL_TTL.in_hours.to_i) %></p>
+  <%= form_with url: store_access_links_path(@store), method: :post, local: true, class: "store-access__form" do %>
+    <%= hidden_field_tag :kind, "personal" %>
+    <label>
+      <span><%= t("store_access.join.first_name") %></span>
+      <input type="text" name="first_name" required maxlength="60">
+    </label>
+    <% if @tenant_roles.any? %>
+      <label>
+        <span><%= t("store_access.links.role") %></span>
+        <%= select_tag :tenant_role_id, options_for_select([ [ t("store_access.links.default_role"), "" ] ] + @tenant_roles.map { |role| [ role.name, role.id ] }) %>
+      </label>
+    <% end %>
+    <button type="submit" class="btn btn--primary"><%= t("store_access.links.create_personal") %></button>
+  <% end %>
+
+  <% if @links.any? %>
+    <ul class="list">
+      <% @links.each do |link| %>
+        <li id="access-link-<%= link.id %>">
+          <div>
+            <strong><%= link.first_name %></strong>
+            <div class="meta"><%= t("store_access.links.expires", time: morocco_due_label(link.expires_at)) %></div>
+          </div>
+          <%= button_to t("store_access.links.revoke"), revoke_store_access_link_path(@store, link), class: "btn" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<section class="panel" aria-labelledby="poster-title">
+  <h2 class="section-title" id="poster-title"><%= t("store_access.links.poster_title") %></h2>
+  <p class="meta"><%= t("store_access.links.poster_lede") %></p>
+  <% if @poster && @poster != @new_link %>
+    <p class="meta" id="active-poster"><%= t("store_access.links.poster_active") %></p>
+    <%= button_to t("store_access.links.revoke"), revoke_store_access_link_path(@store, @poster), class: "btn" %>
+  <% end %>
+  <%= button_to t(@poster ? "store_access.links.replace_poster" : "store_access.links.create_poster"),
+        store_access_links_path(@store, kind: "poster"), class: "btn btn--primary" %>
+</section>
+
+<section class="panel" aria-labelledby="members-title">
+  <h2 class="section-title" id="members-title"><%= t("store_access.members.title") %></h2>
+  <% if @members.any? %>
+    <ul class="list">
+      <% @members.each do |membership| %>
+        <li id="access-member-<%= membership.id %>">
+          <div>
+            <strong><%= membership.user.name %></strong>
+            <div class="meta">
+              <% if membership.active? %>
+                <%= t("store_access.members.until", date: l(membership.expires_at.in_time_zone(Vazivo::Schedule::ZONE).to_date)) %>
+              <% else %>
+                <%= t("store_access.members.ended_label") %>
+              <% end %>
+            </div>
+          </div>
+          <div class="store-access__actions">
+            <%= button_to t("store_access.members.keep"), keep_store_access_member_path(@store, membership), class: "btn btn--primary" %>
+            <% if membership.active? %>
+              <%= button_to t("store_access.members.end"), end_store_access_member_path(@store, membership), class: "btn" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="meta"><%= t("store_access.members.empty") %></p>
+  <% end %>
+</section>

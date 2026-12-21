@@ -46,6 +46,9 @@ gem "ruby-vips", "~> 2.3", require: false
 # Active Storage on Amazon S3 (and S3-compatible stores)
 gem "aws-sdk-s3", require: false
 
+# QR codes for store access links and posters (rendered as inline SVG)
+gem "rqrcode", "~> 3.1"
+
 # Web Push notifications for the installed PWA
 gem "web-push", "~> 3.0"
 

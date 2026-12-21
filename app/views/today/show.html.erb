@@ -11,6 +11,25 @@
     </ul>
   </header>
 
+  <% if current_user.joined_by_link? && !current_user.pin_set? %>
+    <p class="today-notice"><%= link_to t("store_access.pin.prompt"), edit_pin_path %></p>
+  <% end %>
+
+  <% if @access_requests.any? %>
+    <section class="today-requests" aria-labelledby="today-requests-title">
+      <h2 class="section-title" id="today-requests-title"><%= t("store_access.requests.title", n: @access_requests.size) %></h2>
+      <% @access_requests.each do |request_record| %>
+        <div class="today-card" id="today-request-<%= request_record.id %>">
+          <p class="today-card__title"><%= t("store_access.requests.wants_to_join", name: request_record.first_name) %></p>
+          <div class="store-access__actions">
+            <%= button_to t("store_access.requests.approve"), approve_store_access_request_path(@store, request_record, return_to: "today"), class: "btn btn--primary today-card__action" %>
+            <%= button_to t("store_access.requests.reject"), reject_store_access_request_path(@store, request_record, return_to: "today"), class: "btn today-card__action" %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
   <% if @today.items.any? %>
     <ol class="today__list">
       <% @today.items.each do |item| %>

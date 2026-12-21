@@ -5,6 +5,11 @@ class TodayController < ApplicationController
 
   def show
     @today = Vazivo::Today.for(store: @store, tenant: tenant_scope)
+    @access_requests = if Vazivo::StoreAccess.can_invite?(current_user, @store)
+      tenant_scope.store_access_requests.pending.where(org_unit: @store).order(:created_at).to_a
+    else
+      []
+    end
   end
 
   # One task, one action: see the example, take the photo, finish.

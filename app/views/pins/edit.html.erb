@@ -1,0 +1,19 @@
+<% content_for :title, "#{t('store_access.pin.title')} · Vazivo" %>
+<section class="today">
+  <p class="meta"><%= link_to t("execution.today.back"), today_path %></p>
+  <h1><%= t("store_access.pin.title") %></h1>
+  <p class="meta"><%= t("store_access.pin.lede") %></p>
+  <%= form_with url: pin_path, method: :patch, local: true, class: "today-task__form" do %>
+    <label>
+      <span><%= t("store_access.pin.label") %></span>
+      <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password">
+    </label>
+    <label>
+      <span><%= t("store_access.pin.confirm") %></span>
+      <input type="password" name="pin_confirmation" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password">
+    </label>
+    <div class="sticky-action">
+      <button type="submit" class="btn btn--primary today-task__submit"><%= t("store_access.pin.save") %></button>
+    </div>
+  <% end %>
+</section>

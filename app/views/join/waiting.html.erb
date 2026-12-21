@@ -1,0 +1,9 @@
+<% content_for :title, "#{t('store_access.join.waiting_title')} · Vazivo" %>
+<% content_for :head do %><meta http-equiv="refresh" content="15"><% end %>
+<section class="m-section">
+  <div class="m-form join-card">
+    <h1><%= t("store_access.join.waiting_title") %></h1>
+    <p><%= t("store_access.join.waiting", name: @request.first_name, store: @request.org_unit.name) %></p>
+    <%= link_to t("store_access.join.check_again"), join_waiting_path, class: "m-btn m-btn--block" %>
+  </div>
+</section>

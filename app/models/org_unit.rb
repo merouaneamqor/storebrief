@@ -8,6 +8,8 @@ class OrgUnit < ApplicationRecord
   has_many :users, through: :memberships
   has_many :deliveries, dependent: :destroy
   has_many :visits, dependent: :destroy
+  has_many :store_access_requests, dependent: :delete_all
+  has_many :store_access_links, dependent: :delete_all
 
   validates :name, presence: true
   validates :unit_type, inclusion: { in: UNIT_TYPES }

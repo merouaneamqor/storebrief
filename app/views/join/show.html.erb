@@ -1,0 +1,39 @@
+<% content_for :title, "#{t('store_access.join.title', store: @store.name)} · Vazivo" %>
+
+<section class="m-section">
+  <div class="m-form join-card">
+    <p class="m-kicker"><%= @link.tenant.display_brand_name %></p>
+    <h1><%= t("store_access.join.title", store: @store.name) %></h1>
+
+    <% if @link.personal? %>
+      <p><%= t("store_access.join.personal_lede", name: @link.first_name) %></p>
+      <%= button_to t("store_access.join.join_button"), redeem_join_path(params[:token]), class: "m-btn m-btn--block" %>
+      <p class="m-hint"><%= t("store_access.join.privacy_hint") %></p>
+    <% else %>
+      <p><%= t("store_access.join.poster_lede") %></p>
+      <%= form_with url: request_join_path(params[:token]), method: :post, local: true, class: "m-login__stack" do %>
+        <label>
+          <span><%= t("store_access.join.first_name") %></span>
+          <input type="text" name="first_name" required maxlength="60" autocomplete="given-name">
+        </label>
+        <button type="submit" class="m-btn m-btn--block"><%= t("store_access.join.request_button") %></button>
+      <% end %>
+      <p class="m-hint"><%= t("store_access.join.approval_hint") %></p>
+
+      <% if @pin_members.any? %>
+        <h2 class="join-card__subtitle"><%= t("store_access.join.pin_title") %></h2>
+        <%= form_with url: pin_login_join_path(params[:token]), method: :post, local: true, class: "m-login__stack" do %>
+          <label>
+            <span><%= t("store_access.join.who") %></span>
+            <%= select_tag :user_id, options_from_collection_for_select(@pin_members, :id, :name), required: true %>
+          </label>
+          <label>
+            <span><%= t("store_access.pin.label") %></span>
+            <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">
+          </label>
+          <button type="submit" class="m-btn m-btn--block"><%= t("store_access.join.pin_button") %></button>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

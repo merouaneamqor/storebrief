@@ -1,0 +1,82 @@
+fr:
+  store_access:
+    title: Accès magasin
+    pick_store: Choisissez le magasin où inviter quelqu'un.
+    no_stores: Aucun magasin où vous pouvez inviter.
+    all_stores: Tous les magasins
+    lede: Invitez sans mot de passe ni email. L'accès dure %{days} jours, sauf si vous gardez la personne.
+    not_allowed: Vous ne pouvez pas inviter dans ce magasin.
+    expired: Votre accès temporaire a pris fin. Demandez un nouveau lien à votre responsable.
+    links:
+      invalid: Type de lien inconnu.
+      revoked: Lien désactivé.
+      qr_label: Code QR d'accès au magasin
+      personal_title: Lien personnel
+      personal_lede: Pour une personne précise. Le lien fonctionne une seule fois et expire après %{hours} heures.
+      role: Rôle
+      default_role: Équipe magasin
+      create_personal: Créer le lien
+      personal_ready: Lien prêt pour %{name}
+      poster_ready: Nouvelle affiche prête
+      personal_help: Montrez ce code QR à la personne ou envoyez-lui le lien. Il ne marche qu'une fois.
+      poster_help: Imprimez ce code QR pour la réserve. Chaque personne qui le scanne doit être validée par un responsable.
+      url_label: Lien d'accès
+      shown_once: Le lien n'est affiché qu'une fois. Créez-en un nouveau si besoin.
+      expires: Expire %{time}
+      revoke: Désactiver
+      poster_title: Affiche du magasin
+      poster_lede: Un code QR à imprimer. Le scanner ne donne aucun accès sans votre validation.
+      poster_active: Une affiche est active.
+      create_poster: Créer l'affiche
+      replace_poster: Remplacer l'affiche
+    requests:
+      title: Demandes à valider (%{n})
+      asked: Demandé %{time}
+      approve: Valider
+      reject: Refuser
+      approved: '%{name} a maintenant accès au magasin.'
+      rejected: Demande de %{name} refusée.
+      not_pending: Cette demande a déjà été traitée.
+      wants_to_join: '%{name} demande à rejoindre le magasin'
+    members:
+      title: Accès temporaires
+      until: Jusqu'au %{date}
+      ended_label: Accès terminé
+      keep: Garder
+      end: Terminer l'accès
+      kept: La personne garde son accès.
+      ended: Accès terminé.
+      empty: Aucun accès temporaire.
+    join:
+      title: Rejoindre %{store}
+      personal_lede: Bonjour %{name}, ce lien vous donne accès à vos tâches du magasin sur ce téléphone.
+      join_button: Rejoindre le magasin
+      privacy_hint: Vous lirez ensuite la notice de confidentialité (loi 09-08).
+      poster_lede: Indiquez votre prénom. Un responsable du magasin validera votre accès.
+      first_name: Prénom
+      request_button: Demander l'accès
+      approval_hint: 'Gardez cette page ouverte : elle s''ouvrira dès la validation.'
+      pin_title: Déjà inscrit ?
+      who: Votre prénom
+      pin_button: Se connecter
+      invalid_title: Lien non valide
+      invalid: Ce lien a expiré, a déjà servi ou a été désactivé. Demandez un nouveau lien à votre responsable.
+      name_required: Indiquez votre prénom.
+      waiting_title: En attente de validation
+      waiting: '%{name}, votre demande pour %{store} attend la validation d''un responsable.'
+      check_again: Vérifier maintenant
+      rejected_title: Demande refusée
+      rejected: Votre demande n'a pas été acceptée. Parlez-en à votre responsable.
+      too_many: Trop de tentatives. Réessayez dans quelques minutes.
+    pin:
+      title: Mon code
+      lede: Choisissez 4 chiffres pour revenir sur l'application depuis l'affiche du magasin.
+      label: Code à 4 chiffres
+      confirm: Confirmez le code
+      save: Enregistrer
+      saved: Code enregistré.
+      mismatch: Les deux codes ne correspondent pas.
+      format: Le code doit contenir exactement 4 chiffres.
+      invalid: Prénom ou code incorrect.
+      locked: Trop d'essais. Réessayez dans 15 minutes.
+      prompt: Choisissez un code à 4 chiffres pour revenir plus tard

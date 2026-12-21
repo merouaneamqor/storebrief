@@ -304,3 +304,67 @@ a.exec-cell:focus-visible {
 .exec-overdue li {
   align-items: center;
 }
+
+// Store access: invite links, poster QR, join pages.
+.store-access__share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.store-access__qr {
+  width: 12rem;
+  height: 12rem;
+  padding: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.store-access__url {
+  width: 100%;
+  max-width: 28rem;
+  font-family: monospace;
+  direction: ltr;
+}
+
+.store-access__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-block: 0.75rem;
+
+  label { display: grid; gap: 0.25rem; }
+}
+
+.store-access__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  form { margin: 0; }
+}
+
+.today-notice {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--secondary-soft);
+}
+
+.today-requests {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.join-card {
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.join-card__subtitle {
+  margin-block-start: 2rem;
+  font-size: 1.1rem;
+}

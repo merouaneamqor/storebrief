@@ -1,0 +1,82 @@
+en:
+  store_access:
+    title: Store access
+    pick_store: Choose the store to invite someone to.
+    no_stores: There is no store you can invite to.
+    all_stores: All stores
+    lede: Invite people with no password or email. Access lasts %{days} days unless you keep the person.
+    not_allowed: You cannot invite people to this store.
+    expired: Your temporary access has ended. Ask your manager for a new link.
+    links:
+      invalid: Unknown link type.
+      revoked: Link turned off.
+      qr_label: Store access QR code
+      personal_title: Personal link
+      personal_lede: For one named person. The link works once and expires after %{hours} hours.
+      role: Role
+      default_role: Store team
+      create_personal: Create the link
+      personal_ready: Link ready for %{name}
+      poster_ready: New poster ready
+      personal_help: Show this QR code to the person or send them the link. It works only once.
+      poster_help: Print this QR code for the back office. A manager approves everyone who scans it.
+      url_label: Access link
+      shown_once: The link is shown only once. Create a new one if you need it again.
+      expires: Expires %{time}
+      revoke: Turn off
+      poster_title: Store poster
+      poster_lede: A QR code to print. Scanning it gives no access until you approve the person.
+      poster_active: A poster is active.
+      create_poster: Create the poster
+      replace_poster: Replace the poster
+    requests:
+      title: Requests to approve (%{n})
+      asked: Asked %{time}
+      approve: Approve
+      reject: Decline
+      approved: '%{name} now has access to the store.'
+      rejected: '%{name}''s request was declined.'
+      not_pending: This request was already handled.
+      wants_to_join: '%{name} asks to join the store'
+    members:
+      title: Temporary access
+      until: Until %{date}
+      ended_label: Access ended
+      keep: Keep
+      end: End access
+      kept: The person keeps their access.
+      ended: Access ended.
+      empty: No temporary access.
+    join:
+      title: Join %{store}
+      personal_lede: Hello %{name}, this link gives you your store tasks on this phone.
+      join_button: Join the store
+      privacy_hint: You will read the privacy notice next (Law 09-08).
+      poster_lede: Enter your first name. A store manager will approve your access.
+      first_name: First name
+      request_button: Ask for access
+      approval_hint: 'Keep this page open: it opens as soon as you are approved.'
+      pin_title: Already joined?
+      who: Your first name
+      pin_button: Sign in
+      invalid_title: Link not valid
+      invalid: This link has expired, was already used or was turned off. Ask your manager for a new link.
+      name_required: Enter your first name.
+      waiting_title: Waiting for approval
+      waiting: '%{name}, your request for %{store} is waiting for a manager to approve it.'
+      check_again: Check now
+      rejected_title: Request declined
+      rejected: Your request was not accepted. Talk to your manager.
+      too_many: Too many attempts. Try again in a few minutes.
+    pin:
+      title: My PIN
+      lede: Choose 4 digits to come back to the app from the store poster.
+      label: 4-digit PIN
+      confirm: Confirm the PIN
+      save: Save
+      saved: PIN saved.
+      mismatch: The two PINs do not match.
+      format: The PIN must be exactly 4 digits.
+      invalid: Wrong name or PIN.
+      locked: Too many tries. Try again in 15 minutes.
+      prompt: Choose a 4-digit PIN to come back later

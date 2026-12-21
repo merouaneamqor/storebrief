@@ -108,6 +108,23 @@ Rails.application.routes.draw do
   get "today", to: "today#show", as: :today
   get "today/tasks/:id", to: "today#task", as: :today_task
   resource :execution_map, only: :show
+
+  get "store_access", to: "store_access#index", as: :store_access_index
+  scope "store_access/:store_id" do
+    get "/", to: "store_access#show", as: :store_access
+    post "links", to: "store_access#create", as: :store_access_links
+    post "links/:link_id/revoke", to: "store_access#revoke", as: :revoke_store_access_link
+    post "requests/:request_id/approve", to: "store_access#approve", as: :approve_store_access_request
+    post "requests/:request_id/reject", to: "store_access#reject", as: :reject_store_access_request
+    post "members/:membership_id/keep", to: "store_access#keep", as: :keep_store_access_member
+    post "members/:membership_id/end", to: "store_access#end_access", as: :end_store_access_member
+  end
+  get "join/waiting", to: "join#waiting", as: :join_waiting
+  get "join/:token", to: "join#show", as: :join
+  post "join/:token", to: "join#redeem", as: :redeem_join
+  post "join/:token/request", to: "join#request_access", as: :request_join
+  post "join/:token/pin", to: "join#pin_login", as: :pin_login_join
+  resource :pin, only: %i[edit update]
   resources :communities, only: [ :index, :create, :show, :destroy ] do
     member do
       post :create_post
