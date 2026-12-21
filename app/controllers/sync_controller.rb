@@ -4,10 +4,20 @@ class SyncController < ApplicationController
   def checklist_responses
     payload = params.permit(responses: [ :delivery_id, :item_id, :completed, :notes, :client_uuid, :photo_data ])
     results = []
+    # Judged once per delivery, as it stood when this sync started: a queue
+    # that completes a delivery can still send its own remaining answers.
+    open_deliveries = {}
 
     Array(payload[:responses]).each do |entry|
       delivery = find_delivery(entry[:delivery_id])
       next unless delivery
+
+      accepting = open_deliveries.fetch(delivery.id) { open_deliveries[delivery.id] = delivery.accepts_store_answers? }
+      unless accepting
+        # Reported as handled so the phone drops the stale answer from its queue.
+        results << { client_uuid: entry[:client_uuid], status: "locked", message: I18n.t("checklists.locked"), delivery_status: delivery.status }
+        next
+      end
 
       item = delivery.checklist.checklist_items.find_by(id: entry[:item_id])
       next unless item

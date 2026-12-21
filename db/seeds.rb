@@ -1,3 +1,13 @@
+# Demo data only. This file deletes every table listed below and gives every
+# account it creates the same password, which is written in this public
+# repository. It never runs in production unless ALLOW_DEMO_SEEDS=1 is set on
+# purpose, for example on a throwaway staging database. db:prepare runs it on a
+# fresh database, so it skips quietly instead of failing the deploy.
+if Rails.env.production? && ENV["ALLOW_DEMO_SEEDS"] != "1"
+  puts "Skipping demo seeds in production (set ALLOW_DEMO_SEEDS=1 on a throwaway database to run them)."
+  return
+end
+
 puts "Seeding Vazivo (Morocco first release)..."
 
 [
@@ -299,15 +309,22 @@ build_tenant!(
   }
 )
 
+# The platform admin sees every brand: outside development and test it only
+# gets a password from DEMO_ADMIN_PASSWORD, never the shared demo one.
 atlas = Tenant.find_by!(slug: "atlas")
-atlas.users.create!(
-  name: "Platform Admin",
-  email: "admin@vazivo.test",
-  password: password,
-  password_confirmation: password,
-  locale: "en",
-  super_admin: true
-)
+admin_password = ENV["DEMO_ADMIN_PASSWORD"].presence || (Rails.env.production? ? nil : password)
+if admin_password
+  atlas.users.create!(
+    name: "Platform Admin",
+    email: "admin@vazivo.test",
+    password: admin_password,
+    password_confirmation: admin_password,
+    locale: "en",
+    super_admin: true
+  )
+else
+  puts "Skipped the platform admin: set DEMO_ADMIN_PASSWORD to create it."
+end
 
 # Disabled SSO stub — enable Features → SAML SSO + IdP fields in ActiveAdmin to use.
 atlas.create_saml_setting!(

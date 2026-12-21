@@ -57,6 +57,43 @@ class SyncTest < ActionDispatch::IntegrationTest
     assert_equal 0, @delivery.checklist_item_responses.count
   end
 
+  test "a late offline sync cannot rewrite a delivery HQ already reviewed" do
+    sign_in(@brand.store_user)
+    post sync_checklist_responses_path, as: :json, params: {
+      responses: [
+        { delivery_id: @delivery.id, item_id: @alarm.id, completed: true, notes: "fait", client_uuid: "uuid-1" },
+        { delivery_id: @delivery.id, item_id: @window.id, completed: true, client_uuid: "uuid-2", photo_data: photo_data_uri }
+      ]
+    }
+    assert @delivery.reload.completed?
+    @delivery.apply_review_verdict!("conforme", note: "RAS", by: @brand.hq)
+
+    post sync_checklist_responses_path, as: :json, params: {
+      responses: [ { delivery_id: @delivery.id, item_id: @alarm.id, completed: false, notes: "stale", client_uuid: "uuid-3" } ]
+    }
+
+    assert_response :success
+    result = response.parsed_body["results"].sole
+    assert_equal %w[uuid-3 locked completed], result.values_at("client_uuid", "status", "delivery_status")
+    alarm_response = @delivery.checklist_item_responses.find_by!(checklist_item: @alarm)
+    assert alarm_response.completed?
+    assert_equal "fait", alarm_response.notes
+    assert_equal "conforme", @delivery.reload.verdict
+  end
+
+  test "a non_conforme verdict reopens the delivery to offline answers" do
+    @delivery.update!(status: "completed", completed_at: Time.current)
+    @delivery.apply_review_verdict!("non_conforme", note: "Refaire", by: @brand.hq)
+    sign_in(@brand.store_user)
+
+    post sync_checklist_responses_path, as: :json, params: {
+      responses: [ { delivery_id: @delivery.id, item_id: @alarm.id, completed: true, notes: "refait", client_uuid: "uuid-4" } ]
+    }
+
+    assert_equal "ok", response.parsed_body["results"].sole["status"]
+    assert_equal "refait", @delivery.checklist_item_responses.find_by!(checklist_item: @alarm).notes
+  end
+
   test "sync requires a signed-in user" do
     post sync_checklist_responses_path, as: :json, params: { responses: [] }
     assert_redirected_to login_path

@@ -1,4 +1,5 @@
 require "capybara/cucumber"
+require Rails.root.join("test/support/chrome_storage_reset").to_s
 
 # Mirrors test/application_system_test_case.rb: a remote Chromium when SELENIUM_REMOTE_URL is set
 # (local Docker), the runner's own headless Chrome otherwise (CI).

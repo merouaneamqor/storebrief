@@ -2,6 +2,7 @@ class ChecklistDeliveriesController < ApplicationController
   before_action -> { require_feature!(:checklists) }
   before_action :set_store
   before_action :set_delivery, only: %i[show submit_item complete]
+  before_action :require_open_delivery, only: %i[submit_item complete]
 
   def index
     @deliveries = ChecklistDelivery.joins(:checklist)
@@ -69,6 +70,12 @@ class ChecklistDeliveriesController < ApplicationController
     return if @store
 
     redirect_to app_root_path, alert: t("errors.no_store")
+  end
+
+  def require_open_delivery
+    return if @delivery.accepts_store_answers?
+
+    redirect_to checklists_delivery_path(@delivery), alert: t("checklists.locked")
   end
 
   def set_delivery

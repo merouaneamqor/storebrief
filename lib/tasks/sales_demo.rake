@@ -13,6 +13,10 @@ namespace :sales_demo do
     puts "  Password: #{SalesDemoSeeder::PASSWORD}"
     puts "  HQ:      #{SalesDemoSeeder::HQ_EMAIL}"
     puts "  Store:   #{SalesDemoSeeder::STORE_EMAIL}"
-    puts "  Admin:   #{SalesDemoSeeder::ADMIN_EMAIL} (leave brand blank at login)"
+    if SalesDemoSeeder.platform_admin_password
+      puts "  Admin:   #{SalesDemoSeeder::ADMIN_EMAIL} (leave brand blank at login)"
+    else
+      puts "  Admin:   not created (set SALES_DEMO_ADMIN_PASSWORD to create it)"
+    end
   end
 end
