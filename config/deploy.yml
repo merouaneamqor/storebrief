@@ -1,0 +1,120 @@
+# Kamal deploy for one Oracle Cloud Always Free ARM server (Ampere A1, arm64).
+#
+# Web (Puma), the Solid Queue worker and Postgres all run on the same host.
+# kamal-proxy terminates HTTPS with Let's Encrypt for every host in KAMAL_HOSTS.
+# Uploaded photos go to Cloudflare R2 (ACTIVE_STORAGE_SERVICE=cloudflare).
+#
+# Nothing here is a secret. Values that differ per install come from your shell:
+#   KAMAL_SERVER_IP  public IP of the Oracle instance
+#   APP_HOST         apex domain, for example vazivo.ma
+#   KAMAL_HOSTS      every hostname to serve and get a certificate for, comma separated:
+#                    the apex, www and one entry per tenant subdomain
+# Secrets are listed in .kamal/secrets and read from your shell too.
+# Setup steps: docs/deploy-kamal-oracle-r2.md
+<%
+  server_ip   = ENV.fetch("KAMAL_SERVER_IP", "203.0.113.10")
+  app_host    = ENV.fetch("APP_HOST", "vazivo.example.com")
+  proxy_hosts = ENV.fetch("KAMAL_HOSTS", "#{app_host},www.#{app_host}").split(",").map(&:strip).reject(&:empty?)
+%>
+
+service: vazivo
+
+# Image name. With the local registry below it never leaves your machine and the server.
+image: vazivo
+
+servers:
+  web:
+    hosts:
+      - <%= server_ip %>
+  job:
+    hosts:
+      - <%= server_ip %>
+    # Solid Queue supervisor: background jobs + config/recurring.yml
+    cmd: ./bin/jobs
+    env:
+      clear:
+        # Solid Queue needs more DB connections than worker threads.
+        RAILS_MAX_THREADS: 8
+        # Push reminders run from Solid Queue here (Render uses a separate cron job).
+        # Match the schedule of the Render "push-reminders" cron when you move.
+        PUSH_REMINDERS_SCHEDULE: "every day at 10am"
+
+proxy:
+  ssl: true
+  hosts: <%= proxy_hosts.to_json %>
+  # The Dockerfile starts Puma on port 3000 (no Thruster).
+  app_port: 3000
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 5
+
+# Free option: Kamal starts a Docker registry on your machine and the server
+# pulls the image through the SSH connection. No Docker Hub account needed.
+registry:
+  server: localhost:5555
+
+builder:
+  arch: arm64
+  # Used only when your machine is not arm64 (Intel/AMD laptops): the image is
+  # built natively on the Oracle server itself instead of under emulation.
+  remote: ssh://ubuntu@<%= server_ip %>
+
+ssh:
+  # Default user on Oracle's Ubuntu images. Kamal installs Docker with sudo on first setup.
+  user: ubuntu
+
+env:
+  clear:
+    RAILS_ENV: production
+    RAILS_LOG_LEVEL: info
+    APP_HOST: <%= app_host %>
+    APP_TLD_LENGTH: 1
+    RAILS_MAX_THREADS: 5
+    ACTIVE_STORAGE_SERVICE: cloudflare
+    # MAIL_FROM and VAPID_SUBJECT fall back to the app defaults when unset.
+    SMTP_PORT: 587
+  secret:
+    - SECRET_KEY_BASE
+    - DATABASE_URL
+    - R2_ACCOUNT_ID
+    - R2_ACCESS_KEY_ID
+    - R2_SECRET_ACCESS_KEY
+    - R2_BUCKET
+    - SMTP_ADDRESS
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
+    - VAPID_PUBLIC_KEY
+    - VAPID_PRIVATE_KEY
+
+# Local disk fallback (ACTIVE_STORAGE_SERVICE=local) survives redeploys.
+volumes:
+  - "vazivo_storage:/rails/storage"
+
+# Keep the previous release's fingerprinted assets during a deploy.
+asset_path: /rails/public/assets
+
+# First boot runs db:prepare in bin/docker-entrypoint, so give it time.
+deploy_timeout: 120
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+
+accessories:
+  db:
+    image: postgres:17
+    host: <%= server_ip %>
+    # Reachable from the app as vazivo-db on the kamal Docker network.
+    # Bound to localhost only: never open 5432 to the internet.
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: vazivo
+        POSTGRES_DB: vazivo_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
