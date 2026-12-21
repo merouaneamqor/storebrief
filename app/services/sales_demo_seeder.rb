@@ -5,7 +5,6 @@
 class SalesDemoSeeder
   SLUG = "nour"
   PASSWORD = "demo2026"
-  PLATFORM_ADMIN_PASSWORD = "password"
   HQ_EMAIL = "hq@nour.test"
   STORE_EMAIL = "store@nour.test"
   ADMIN_EMAIL = "admin@vazivo.test"
@@ -110,6 +109,13 @@ class SalesDemoSeeder
     warn_color: "#9a3412",
     warn_soft_color: "#ffedd5"
   }.freeze
+
+  # The platform admin sees every brand, so production never gets a password
+  # that is written in this public repository: set SALES_DEMO_ADMIN_PASSWORD
+  # to create it there, or leave it unset and no admin is created.
+  def self.platform_admin_password
+    ENV["SALES_DEMO_ADMIN_PASSWORD"].presence || (Rails.env.production? ? nil : "password")
+  end
 
   def self.seed!(password: PASSWORD)
     new(password: password).seed!
@@ -313,14 +319,17 @@ class SalesDemoSeeder
     hassan.memberships.create!(org_unit: units[:stores][4], role: "store")
 
     User.super_admins.where(email: ADMIN_EMAIL).find_each(&:destroy)
-    admin = tenant.users.create!(
-      name: "Vazivo Admin",
-      email: ADMIN_EMAIL,
-      password: PLATFORM_ADMIN_PASSWORD,
-      password_confirmation: PLATFORM_ADMIN_PASSWORD,
-      locale: "fr",
-      super_admin: true
-    )
+    admin_password = self.class.platform_admin_password
+    admin = if admin_password
+      tenant.users.create!(
+        name: "Vazivo Admin",
+        email: ADMIN_EMAIL,
+        password: admin_password,
+        password_confirmation: admin_password,
+        locale: "fr",
+        super_admin: true
+      )
+    end
 
     { hq: hq, store: store, anfa: anfa, hassan: hassan, admin: admin }
   end

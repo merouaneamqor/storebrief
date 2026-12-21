@@ -29,6 +29,14 @@ class ChecklistDelivery < ApplicationRecord
     status == "completed"
   end
 
+  # Answers are the store's proof, so they only change while the work is open.
+  # A completed delivery may already carry an HQ verdict, and a late offline
+  # sync must not rewrite what was reviewed. A non_conforme verdict reopens the
+  # delivery to pending, which lets the store answer again.
+  def accepts_store_answers?
+    pending? && checklist.status == "sent"
+  end
+
   def ready_to_complete?
     responses = checklist_item_responses.includes(photo_attachment: :blob).index_by(&:checklist_item_id)
 

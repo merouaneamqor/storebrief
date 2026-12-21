@@ -164,6 +164,22 @@ class ChecklistsTest < ActionDispatch::IntegrationTest
     assert_redirected_to app_root_path
   end
 
+  test "a finished delivery no longer accepts answers from the store" do
+    delivery = send_template_checklist
+    alarm = delivery.checklist.checklist_items.first
+    delivery.update!(status: "completed", completed_at: Time.current)
+    sign_in(@brand.store_user)
+
+    post submit_item_checklists_delivery_path(delivery), params: { item_id: alarm.id, notes: "late change" }
+    assert_redirected_to checklists_delivery_path(delivery)
+    assert_equal I18n.t("checklists.locked", locale: :en), flash[:alert]
+    assert_nil delivery.checklist_item_responses.find_by(checklist_item: alarm)
+
+    post complete_checklists_delivery_path(delivery)
+    assert_equal I18n.t("checklists.locked", locale: :en), flash[:alert]
+    assert_equal 0, delivery.checklist_item_responses.count
+  end
+
   private
 
   def send_template_checklist
