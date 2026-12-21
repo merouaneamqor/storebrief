@@ -33,7 +33,12 @@ class BriefFlowTest < ApplicationSystemTestCase
     # so Capybara never holds a button that Turbo is about to swap out.
     %w[received read understood in_progress done].each_with_index do |step, index|
       click_button I18n.t("morocco.awareness.actions.#{step}", locale: :en)
-      assert_selector ".stepper__step.is-done", count: index + 1
+      # The last step saves through the offline proof queue (IndexedDB, then two
+      # fetches), which can take longer than Capybara's default wait.
+      next if page.has_selector?(".stepper__step.is-done", count: index + 1, wait: 15)
+
+      status = page.all(".task-proof-upload__status", visible: :all).map(&:text).join(" ")
+      flunk "The #{step} step was not saved. Proof status: #{status.inspect}"
     end
 
     # A previous step can leave the same saved flash while the final fetch is pending.
