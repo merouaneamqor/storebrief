@@ -133,6 +133,9 @@ class Tenant < ApplicationRecord
   has_many :export_logs, dependent: :destroy
   has_many :communities, dependent: :destroy
   has_many :report_subscriptions, dependent: :destroy
+  # Requests reference links, so they go first.
+  has_many :store_access_requests, dependent: :delete_all
+  has_many :store_access_links, dependent: :delete_all
   has_many :users, dependent: :destroy
   has_many :tenant_roles, dependent: :destroy
   has_many :org_units, dependent: :destroy

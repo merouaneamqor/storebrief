@@ -43,6 +43,7 @@
 <% end %>
 
 <%= render "attachments", communication: @communication %>
+<%= render "reference_photo", communication: @communication %>
 
 <% if @communication.depends_on_another? %>
   <section class="panel">

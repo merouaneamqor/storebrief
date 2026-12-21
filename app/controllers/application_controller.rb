@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   before_action :set_tenant_from_host
   before_action :require_login, unless: :active_admin_controller?
   before_action :bind_session_tenant
+  before_action :end_expired_store_access
   before_action :set_locale
   before_action :require_privacy_acceptance, if: :privacy_gate_required?
   before_action :require_workflow_capability
@@ -95,6 +96,8 @@ class ApplicationController < ActionController::Base
     when "feed_posts", "feed_moderation" then store_user? ? :inbox : :compose
     when "checklist_deliveries", "sync" then :execute
     when "my_tasks", "incident_tickets" then store_user? ? :execute : :monitor
+    when "today" then store_user? ? :inbox : :monitor
+    when "execution_maps" then :monitor
     when "rankings" then store_user? ? :inbox : :reports
     when "vm_missions" then store_user? ? :execute : (action_name.in?(%w[index show review]) ? :verdicts : :compose)
     when "dashboard", "stores", "hq_widgets" then store_user? ? :inbox : :monitor
@@ -212,6 +215,15 @@ class ApplicationController < ActionController::Base
 
     Current.user = current_user
     Current.tenant ||= current_user.tenant
+  end
+
+  # People who joined by link lose access when their temporary membership ends.
+  def end_expired_store_access
+    return unless current_user&.joined_by_link?
+    return if current_user.memberships.active.exists?
+
+    reset_session
+    redirect_to login_path, alert: t("store_access.expired")
   end
 
   def resolve_acting_tenant

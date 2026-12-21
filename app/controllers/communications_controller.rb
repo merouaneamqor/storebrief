@@ -60,6 +60,7 @@ class CommunicationsController < ApplicationController
     @communication = tenant_scope.communications.new(communication_params)
     @communication.author = current_user
     apply_attachment_uploads!(@communication)
+    apply_reference_photo!(@communication)
     persist_communication(:new)
   end
 
@@ -78,6 +79,7 @@ class CommunicationsController < ApplicationController
     @communication.assign_attributes(communication_params)
     attachments_touched = purge_removed_attachments!(@communication)
     attachments_touched = apply_attachment_uploads!(@communication) || attachments_touched
+    attachments_touched = apply_reference_photo!(@communication) || attachments_touched
     @communication.reset_review! if attachments_touched
     persist_communication(:edit)
   end
@@ -303,7 +305,7 @@ class CommunicationsController < ApplicationController
   def communication_params
     permitted = params.require(:communication).permit(
       :title_fr, :title_ar, :body_fr, :body_ar, :format, :priority, :depends_on_communication_id,
-      :requires_approval, :due_at, :critical_broadcast, :requires_acknowledgement,
+      :requires_approval, :requires_proof, :due_at, :critical_broadcast, :requires_acknowledgement,
       :broadcast_email, :broadcast_whatsapp,
       recurrence_attributes: [ :frequency, :interval, :ends_on, { weekdays: [] } ],
       communication_questions_attributes: [
@@ -319,6 +321,20 @@ class CommunicationsController < ApplicationController
     files = Array(params.dig(:communication, :attachments)).compact_blank
     communication.attachments.attach(files) if files.any?
     files.any?
+  end
+
+  # A new upload replaces the reference photo; the remove box clears it.
+  def apply_reference_photo!(communication)
+    upload = params.dig(:communication, :reference_photo)
+    if upload.is_a?(ActionDispatch::Http::UploadedFile)
+      communication.reference_photo = upload
+      true
+    elsif params.dig(:communication, :remove_reference_photo) == "1" && communication.reference_photo.attached?
+      communication.reference_photo = nil
+      true
+    else
+      false
+    end
   end
 
   def purge_removed_attachments!(communication)

@@ -76,6 +76,7 @@
     <div class="task-card__body prose"><%= @communication.body %></div>
   <% end %>
 
+  <%= render "communications/reference_photo", communication: @communication %>
   <%= render "communications/attachments", communication: @communication %>
   <%= render "inbox/proof_gallery", delivery: @delivery %>
   <%= render "broadcasts/acknowledgement", delivery: @delivery if morocco && @communication.critical_broadcast? %>

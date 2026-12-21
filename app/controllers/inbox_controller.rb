@@ -78,15 +78,20 @@ class InboxController < ApplicationController
       t("inbox.marked_read")
     end
     respond_to do |format|
-      format.html { redirect_to inbox_path(@delivery), notice: notice }
-      format.json { render json: { status: "ok", delivery_status: @delivery.status, location: inbox_path(@delivery) } }
+      format.html { redirect_to delivery_return_path, notice: notice }
+      format.json { render json: { status: "ok", delivery_status: @delivery.status, location: delivery_return_path } }
     end
   rescue ArgumentError, ActiveRecord::RecordInvalid => e
     message = e.is_a?(ArgumentError) ? e.message : e.record.errors.full_messages.to_sentence
     respond_to do |format|
-      format.html { redirect_to inbox_path(@delivery), alert: message }
+      format.html { redirect_to delivery_return_path, alert: message }
       format.json { render json: { status: "error", message: message }, status: :unprocessable_entity }
     end
+  end
+
+  # Work started from the store Today screen returns there; anything else stays on the task.
+  def delivery_return_path
+    params[:return_to] == "today" ? today_path : inbox_path(@delivery)
   end
 
   def offline_conflict?(delivery)

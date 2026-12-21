@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -548,6 +548,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
     t.datetime "updated_at", null: false
     t.bigint "tenant_role_id"
     t.bigint "oidc_identity_id"
+    t.datetime "expires_at"
     t.index ["oidc_identity_id"], name: "index_memberships_on_oidc_identity_id"
     t.index ["org_unit_id"], name: "index_memberships_on_org_unit_id"
     t.index ["tenant_role_id"], name: "index_memberships_on_tenant_role_id"
@@ -862,6 +863,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "store_access_links", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "org_unit_id", null: false
+    t.bigint "created_by_id"
+    t.bigint "tenant_role_id"
+    t.bigint "used_by_id"
+    t.string "kind", null: false
+    t.string "first_name"
+    t.string "token_digest", null: false
+    t.datetime "expires_at"
+    t.datetime "used_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_store_access_links_on_created_by_id"
+    t.index ["org_unit_id"], name: "index_store_access_links_on_org_unit_id"
+    t.index ["tenant_id"], name: "index_store_access_links_on_tenant_id"
+    t.index ["tenant_role_id"], name: "index_store_access_links_on_tenant_role_id"
+    t.index ["token_digest"], name: "index_store_access_links_on_token_digest", unique: true
+    t.index ["used_by_id"], name: "index_store_access_links_on_used_by_id"
+  end
+
+  create_table "store_access_requests", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "store_access_link_id", null: false
+    t.bigint "org_unit_id", null: false
+    t.bigint "user_id"
+    t.bigint "decided_by_id"
+    t.string "first_name", null: false
+    t.string "status", default: "pending", null: false
+    t.string "token_digest", null: false
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_store_access_requests_on_decided_by_id"
+    t.index ["org_unit_id", "status"], name: "index_store_access_requests_on_org_unit_id_and_status"
+    t.index ["org_unit_id"], name: "index_store_access_requests_on_org_unit_id"
+    t.index ["store_access_link_id"], name: "index_store_access_requests_on_store_access_link_id"
+    t.index ["tenant_id"], name: "index_store_access_requests_on_tenant_id"
+    t.index ["token_digest"], name: "index_store_access_requests_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_store_access_requests_on_user_id"
+  end
+
   create_table "tenant_mail_settings", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.string "from_email"
@@ -979,7 +1023,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
   create_table "users", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.string "name", null: false
-    t.string "email", null: false
+    t.string "email"
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -990,6 +1034,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
     t.boolean "operational_email_opt_out", default: false, null: false
     t.datetime "whatsapp_alerts_consent_at"
     t.datetime "push_alerts_consent_at"
+    t.boolean "joined_by_link", default: false, null: false
+    t.string "pin_digest"
+    t.integer "pin_failed_attempts", default: 0, null: false
+    t.datetime "pin_locked_until"
     t.index ["email"], name: "index_users_on_super_admin_email", unique: true, where: "(super_admin = true)"
     t.index ["tenant_id", "email"], name: "index_users_on_tenant_id_and_email", unique: true
     t.index ["tenant_id"], name: "index_users_on_tenant_id"
@@ -1164,6 +1212,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_090000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "store_access_links", "org_units"
+  add_foreign_key "store_access_links", "tenant_roles"
+  add_foreign_key "store_access_links", "tenants"
+  add_foreign_key "store_access_links", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "store_access_links", "users", column: "used_by_id", on_delete: :nullify
+  add_foreign_key "store_access_requests", "org_units"
+  add_foreign_key "store_access_requests", "store_access_links"
+  add_foreign_key "store_access_requests", "tenants"
+  add_foreign_key "store_access_requests", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "store_access_requests", "users", on_delete: :nullify
   add_foreign_key "tenant_mail_settings", "tenants"
   add_foreign_key "tenant_oidc_settings", "tenants"
   add_foreign_key "tenant_roles", "tenants"

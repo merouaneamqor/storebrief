@@ -22,6 +22,17 @@ class Membership < ApplicationRecord
   validate :oidc_identity_matches_user
 
   validates :role, inclusion: { in: ROLES }
+
+  # Temporary access (people who joined by link) ends on its own at expires_at.
+  scope :active, -> { where(expires_at: nil).or(where(arel_table[:expires_at].gt(Time.current))) }
+
+  def active?
+    expires_at.nil? || expires_at > Time.current
+  end
+
+  def temporary?
+    expires_at.present?
+  end
   validates :user_id, uniqueness: { scope: :org_unit_id }
   validate :same_tenant
   validate :role_same_tenant_and_base

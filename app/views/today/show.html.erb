@@ -1,0 +1,80 @@
+<% content_for :title, "#{t('execution.today.title')} · Vazivo" %>
+
+<section class="today" aria-labelledby="today-title">
+  <header class="today__head">
+    <h1 id="today-title"><%= t("execution.today.title") %></h1>
+    <p class="meta"><%= @today.store.name %></p>
+    <ul class="today__states" aria-label="<%= t('execution.today.states_label') %>">
+      <li class="today-state today-state--todo"><%= t("execution.today.states.todo", n: @today.todo_count) %></li>
+      <li class="today-state today-state--late"><%= t("execution.today.states.late", n: @today.late_count) %></li>
+      <li class="today-state today-state--done"><%= t("execution.today.states.done", n: @today.done_count) %></li>
+    </ul>
+  </header>
+
+  <% if current_user.joined_by_link? && !current_user.pin_set? %>
+    <p class="today-notice"><%= link_to t("store_access.pin.prompt"), edit_pin_path %></p>
+  <% end %>
+
+  <% if @access_requests.any? %>
+    <section class="today-requests" aria-labelledby="today-requests-title">
+      <h2 class="section-title" id="today-requests-title"><%= t("store_access.requests.title", n: @access_requests.size) %></h2>
+      <% @access_requests.each do |request_record| %>
+        <div class="today-card" id="today-request-<%= request_record.id %>">
+          <p class="today-card__title"><%= t("store_access.requests.wants_to_join", name: request_record.first_name) %></p>
+          <div class="store-access__actions">
+            <%= button_to t("store_access.requests.approve"), approve_store_access_request_path(@store, request_record, return_to: "today"), class: "btn btn--primary today-card__action" %>
+            <%= button_to t("store_access.requests.reject"), reject_store_access_request_path(@store, request_record, return_to: "today"), class: "btn today-card__action" %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @today.items.any? %>
+    <ol class="today__list">
+      <% @today.items.each do |item| %>
+        <li class="today-card today-card--<%= item.state %>" id="today-<%= item.key %>">
+          <div class="today-card__main">
+            <% if item.reference_photo %>
+              <%= image_tag item.reference_photo, alt: "", class: "today-card__thumb", loading: "lazy" %>
+            <% end %>
+            <div>
+              <p class="today-card__tag">
+                <%= t("execution.today.state_labels.#{item.state}") %>
+                <% if item.due_at %>· <%= morocco_due_label(item.due_at) %><% end %>
+              </p>
+              <h2 class="today-card__title"><%= item.title %></h2>
+              <p class="today-card__kind meta"><%= t("execution.kinds.#{item.kind}") %></p>
+            </div>
+          </div>
+          <% case item.action %>
+          <% when :photo %>
+            <%= link_to today_task_path(item.record), class: "btn btn--primary today-card__action" do %>
+              <%= icon("camera", css_class: "icon icon--sm") %> <%= t("execution.today.actions.photo") %>
+            <% end %>
+          <% when :done %>
+            <%= link_to t("execution.today.actions.done"), today_task_path(item.record), class: "btn btn--primary today-card__action" %>
+          <% when :acknowledge %>
+            <%= button_to t("execution.today.actions.acknowledge"), broadcast_acknowledgement_path(item.record, return_to: "today"),
+                  class: "btn btn--primary today-card__action", form_class: "today-card__form" %>
+          <% when :checklist %>
+            <%= link_to t("execution.today.actions.checklist"), checklists_delivery_path(item.record), class: "btn btn--primary today-card__action" %>
+          <% else %>
+            <%= link_to t("execution.today.actions.open"), inbox_path(item.record), class: "btn btn--primary today-card__action" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+    <% if @today.more_count.positive? %>
+      <p class="today__more"><%= link_to t("execution.today.more", n: @today.more_count), my_tasks_path %></p>
+    <% end %>
+  <% else %>
+    <%= render "shared/empty_state", icon: "check-circle", text: t("execution.today.empty") %>
+  <% end %>
+
+  <p class="today__done meta"><%= icon("check-circle", css_class: "icon icon--sm") %> <%= t("execution.today.done_today", n: @today.done_count) %></p>
+
+  <% if tenant_feature?(:morocco_ops) && user_allows?(:execute, org_unit: @store) %>
+    <%= link_to t("execution.today.report"), new_incident_ticket_path, class: "btn today__report" %>
+  <% end %>
+</section>

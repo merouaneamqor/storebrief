@@ -17,6 +17,8 @@ class Communication < ApplicationRecord
   ].freeze
   ATTACHMENT_MAX_BYTES = 10.megabytes
   ATTACHMENT_MAX_COUNT = 10
+  REFERENCE_PHOTO_TYPES = %w[image/jpeg image/png image/webp].freeze
+  REFERENCE_PHOTO_MAX_BYTES = 10.megabytes
 
   belongs_to :tenant
   belongs_to :author, class_name: "User"
@@ -38,6 +40,8 @@ class Communication < ApplicationRecord
   has_many :notification_logs, as: :notifiable, dependent: :destroy
   has_many :communication_questions, -> { ordered }, dependent: :destroy, inverse_of: :communication
   has_many_attached :attachments
+  # What "done" looks like for a photo-proof task, shown next to the store's camera.
+  has_one_attached :reference_photo
 
   accepts_nested_attributes_for :communication_questions, allow_destroy: true, reject_if: :reject_blank_question?
 
@@ -50,6 +54,7 @@ class Communication < ApplicationRecord
   validate :recurrence_rule_valid
   validate :depends_on_communication_valid
   validate :acceptable_attachments
+  validate :acceptable_reference_photo
 
   bilingual_fields :title, :body
 
@@ -78,6 +83,7 @@ class Communication < ApplicationRecord
   before_validation :clear_dependency_unless_task
   before_validation :clear_approval_unless_task
   before_validation :clear_attachments_unless_allowed
+  before_validation :clear_reference_photo_unless_task
   before_update :reset_review_after_edit
 
   def news?
@@ -278,6 +284,22 @@ class Communication < ApplicationRecord
 
   def attachments_allowed?
     announcement? || task?
+  end
+
+  def clear_reference_photo_unless_task
+    return if task?
+    return unless reference_photo.attached?
+
+    self.reference_photo = nil
+  end
+
+  def acceptable_reference_photo
+    return unless reference_photo.attached?
+
+    blob = reference_photo.blob
+    return if blob && REFERENCE_PHOTO_TYPES.include?(blob.content_type) && blob.byte_size <= REFERENCE_PHOTO_MAX_BYTES
+
+    errors.add(:base, I18n.t("execution.reference_photo.invalid"))
   end
 
   def clear_attachments_unless_allowed

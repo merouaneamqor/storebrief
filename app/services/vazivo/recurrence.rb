@@ -135,6 +135,8 @@ module Vazivo
             due_at: due_at_for(source, date)
           )
           copy_questions(source, occurrence)
+          # The blob is shared, so every occurrence shows the same example photo.
+          occurrence.reference_photo.attach(source.reference_photo.blob) if source.reference_photo.attached?
           occurrence.send_to!(store_ids)
         end
         occurrence

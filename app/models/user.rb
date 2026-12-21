@@ -16,7 +16,10 @@ class User < ApplicationRecord
   scope :super_admins, -> { where(super_admin: true) }
 
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: { scope: :tenant_id }
+  # Store staff who joined by link or QR may have no email; everyone else needs one.
+  validates :email, presence: true, unless: :joined_by_link?
+  validates :email, uniqueness: { scope: :tenant_id }, allow_nil: true
+  validates :pin, format: { with: /\A\d{4}\z/ }, allow_nil: true
   validates :email, uniqueness: { conditions: -> { super_admins } }, if: :super_admin?
   validates :locale, inclusion: { in: LOCALES }
   validates :password, length: { minimum: 6 }, allow_nil: true
@@ -35,8 +38,47 @@ class User < ApplicationRecord
     permission_memberships.any? { |membership| membership.workflow_role == "hq" }
   end
 
+  PIN_MAX_ATTEMPTS = 5
+  PIN_LOCK = 15.minutes
+
+  attr_reader :pin
+
   def store?
-    memberships.exists?(role: "store")
+    memberships.active.exists?(role: "store")
+  end
+
+  # A four-digit PIN lets someone who joined by link sign back in at their store.
+  def pin=(value)
+    @pin = value.to_s.presence
+    self.pin_digest = @pin && @pin.match?(/\A\d{4}\z/) ? BCrypt::Password.create(@pin, cost: pin_cost) : nil
+  end
+
+  def pin_cost
+    ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
+  end
+  private :pin_cost
+
+  def pin_set?
+    pin_digest.present?
+  end
+
+  def pin_locked?
+    pin_locked_until.present? && pin_locked_until > Time.current
+  end
+
+  # Five wrong PINs lock PIN sign-in for 15 minutes.
+  def authenticate_pin(value)
+    return false if !pin_set? || pin_locked?
+
+    if BCrypt::Password.new(pin_digest).is_password?(value.to_s)
+      update_columns(pin_failed_attempts: 0, pin_locked_until: nil) if pin_failed_attempts.positive?
+      true
+    else
+      attempts = pin_failed_attempts + 1
+      locked_until = attempts >= PIN_MAX_ATTEMPTS ? Time.current + PIN_LOCK : nil
+      update_columns(pin_failed_attempts: locked_until ? 0 : attempts, pin_locked_until: locked_until)
+      false
+    end
   end
 
   def area?
@@ -44,7 +86,7 @@ class User < ApplicationRecord
   end
 
   def permission_memberships
-    memberships.includes(:tenant_role, :org_unit).to_a.select { |m| m.org_unit.tenant_id == tenant_id }
+    memberships.includes(:tenant_role, :org_unit).to_a.select { |m| m.org_unit.tenant_id == tenant_id && m.active? }
   end
 
   def allows?(capability, org_unit: nil, tenant_wide: false)
@@ -74,7 +116,7 @@ class User < ApplicationRecord
   end
 
   def store_org_unit
-    memberships.includes(:org_unit).find { |m| m.role == "store" }&.org_unit
+    memberships.includes(:org_unit).find { |m| m.role == "store" && m.active? }&.org_unit
   end
 
   def area_org_unit

@@ -1,0 +1,82 @@
+es:
+  store_access:
+    title: Acceso a tienda
+    pick_store: Elija la tienda a la que invitar a alguien.
+    no_stores: No hay ninguna tienda a la que pueda invitar.
+    all_stores: Todas las tiendas
+    lede: Invite sin contraseña ni email. El acceso dura %{days} días, salvo que mantenga a la persona.
+    not_allowed: No puede invitar a esta tienda.
+    expired: Su acceso temporal ha terminado. Pida un enlace nuevo a su responsable.
+    links:
+      invalid: Tipo de enlace desconocido.
+      revoked: Enlace desactivado.
+      qr_label: Código QR de acceso a la tienda
+      personal_title: Enlace personal
+      personal_lede: Para una persona concreta. El enlace funciona una vez y caduca a las %{hours} horas.
+      role: Rol
+      default_role: Equipo de tienda
+      create_personal: Crear el enlace
+      personal_ready: Enlace listo para %{name}
+      poster_ready: Nuevo cartel listo
+      personal_help: Muestre este código QR a la persona o envíele el enlace. Solo funciona una vez.
+      poster_help: Imprima este código QR para la trastienda. Un responsable valida a cada persona que lo escanea.
+      url_label: Enlace de acceso
+      shown_once: El enlace solo se muestra una vez. Cree uno nuevo si lo necesita.
+      expires: Caduca %{time}
+      revoke: Desactivar
+      poster_title: Cartel de la tienda
+      poster_lede: Un código QR para imprimir. Escanearlo no da acceso sin su validación.
+      poster_active: Hay un cartel activo.
+      create_poster: Crear el cartel
+      replace_poster: Sustituir el cartel
+    requests:
+      title: Solicitudes por validar (%{n})
+      asked: Solicitado %{time}
+      approve: Validar
+      reject: Rechazar
+      approved: '%{name} ya tiene acceso a la tienda.'
+      rejected: Solicitud de %{name} rechazada.
+      not_pending: Esta solicitud ya se ha tramitado.
+      wants_to_join: '%{name} pide unirse a la tienda'
+    members:
+      title: Accesos temporales
+      until: Hasta el %{date}
+      ended_label: Acceso terminado
+      keep: Mantener
+      end: Terminar el acceso
+      kept: La persona mantiene su acceso.
+      ended: Acceso terminado.
+      empty: No hay accesos temporales.
+    join:
+      title: Unirse a %{store}
+      personal_lede: Hola %{name}, este enlace le da acceso a sus tareas de tienda en este teléfono.
+      join_button: Unirse a la tienda
+      privacy_hint: Después leerá el aviso de privacidad (Ley 09-08).
+      poster_lede: Indique su nombre. Un responsable de la tienda validará su acceso.
+      first_name: Nombre
+      request_button: Pedir acceso
+      approval_hint: 'Mantenga esta página abierta: se abrirá en cuanto le validen.'
+      pin_title: ¿Ya está registrado?
+      who: Su nombre
+      pin_button: Entrar
+      invalid_title: Enlace no válido
+      invalid: Este enlace ha caducado, ya se usó o fue desactivado. Pida un enlace nuevo a su responsable.
+      name_required: Indique su nombre.
+      waiting_title: Esperando validación
+      waiting: '%{name}, su solicitud para %{store} espera la validación de un responsable.'
+      check_again: Comprobar ahora
+      rejected_title: Solicitud rechazada
+      rejected: Su solicitud no fue aceptada. Hable con su responsable.
+      too_many: Demasiados intentos. Vuelva a intentarlo en unos minutos.
+    pin:
+      title: Mi código
+      lede: Elija 4 cifras para volver a la aplicación desde el cartel de la tienda.
+      label: Código de 4 cifras
+      confirm: Confirme el código
+      save: Guardar
+      saved: Código guardado.
+      mismatch: Los dos códigos no coinciden.
+      format: El código debe tener exactamente 4 cifras.
+      invalid: Nombre o código incorrecto.
+      locked: Demasiados intentos. Vuelva a intentarlo en 15 minutos.
+      prompt: Elija un código de 4 cifras para volver más tarde

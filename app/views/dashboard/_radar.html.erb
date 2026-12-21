@@ -20,6 +20,10 @@
   <% end %>
 </header>
 
+<% if radar.lens == "store" && tenant_feature?(:briefs) %>
+  <p class="today-entry"><%= link_to t("execution.today.open_my_day"), today_path, class: "btn btn--primary" %></p>
+<% end %>
+
 <% if radar.broadcasts.any? %>
   <section class="panel" aria-labelledby="broadcasts-title">
     <h2 class="section-title" id="broadcasts-title"><%= t("broadcasts.pinned") %></h2>
