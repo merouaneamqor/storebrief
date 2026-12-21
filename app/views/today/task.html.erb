@@ -1,0 +1,50 @@
+<% content_for :title, "#{@communication.title} · Vazivo" %>
+
+<article class="today-task">
+  <p class="meta"><%= link_to t("execution.today.back"), today_path %></p>
+  <h1 class="today-task__title"><%= @communication.title %></h1>
+  <p class="meta">
+    <%= t("execution.today.state_labels.#{@delivery.late? ? 'late' : 'todo'}") %>
+    <% if @delivery.due_at %>· <%= morocco_due_label(@delivery.due_at) %><% end %>
+  </p>
+
+  <% if @communication.body.present? %>
+    <div class="today-task__body prose"><%= simple_format(@communication.body) %></div>
+  <% end %>
+
+  <%= render "communications/reference_photo", communication: @communication %>
+
+  <%= form_with url: complete_inbox_path(@delivery, return_to: "today"), method: :post, multipart: true,
+        class: "today-task__form", data: { task_proof: true, turbo: false } do %>
+    <%= hidden_field_tag :task_snapshot, Rails.application.message_verifier(:offline_task).generate([ @delivery.id, @delivery.updated_at.iso8601(6), @communication.updated_at.iso8601(6) ]) %>
+    <fieldset class="task-proof-upload today-task__proof"
+              data-max-bytes="<%= Delivery::PROOF_MAX_BYTES %>"
+              data-video-max-bytes="<%= Delivery::PROOF_VIDEO_MAX_BYTES %>"
+              data-max-count="<%= Delivery::PROOF_MAX_COUNT %>"
+              data-types="<%= Delivery::PROOF_IMAGE_TYPES.join(',') %>"
+              data-validation-error="<%= t('task_proof.limits') %>"
+              data-queued="<%= t('task_proof.queued') %>"
+              data-error="<%= t('task_proof.sync_error') %>">
+      <legend class="visually-hidden"><%= t("task_proof.title") %></legend>
+      <label class="today-camera">
+        <%= icon("camera", css_class: "icon icon--lg") %>
+        <span class="today-camera__label">
+          <%= t(@communication.requires_proof? ? "execution.today.take_photo" : "execution.today.add_photo") %>
+        </span>
+        <input class="today-camera__input" type="file" name="proof_files[]"
+               accept="<%= Delivery::PROOF_IMAGE_TYPES.join(',') %>" capture="environment"
+               <%= "required" if @communication.requires_proof? %>>
+      </label>
+      <% if @communication.requires_proof? %>
+        <p class="meta"><%= t("execution.today.photo_required") %></p>
+      <% end %>
+      <ul class="task-proof-selected" aria-live="polite"></ul>
+      <p class="task-proof-upload__status meta" role="status"></p>
+    </fieldset>
+    <div class="sticky-action">
+      <button type="submit" class="btn btn--primary today-task__submit" data-turbo-submits-with="<%= t('morocco.sending') %>">
+        <%= t(@communication.requires_approval? ? "morocco.approval.submit" : "execution.today.submit") %>
+      </button>
+    </div>
+  <% end %>
+</article>

@@ -221,6 +221,24 @@
         </section>
 
         <section class="brief-settings__block" x-show="format === 'task'" x-cloak>
+          <h3><%= t("execution.reference_photo.title") %></h3>
+          <label class="brief-choice">
+            <%= f.check_box :requires_proof, ":disabled": "format !== 'task'" %>
+            <span><%= t("execution.reference_photo.requires_proof") %></span>
+          </label>
+          <p class="meta"><%= t("execution.reference_photo.help") %></p>
+          <% if @communication.reference_photo.attached? && @communication.reference_photo.blob&.persisted? %>
+            <%= render "communications/reference_photo", communication: @communication %>
+            <label class="brief-choice">
+              <%= check_box_tag "communication[remove_reference_photo]", "1", false, id: "communication_remove_reference_photo" %>
+              <span><%= t("execution.reference_photo.remove") %></span>
+            </label>
+          <% end %>
+          <%= f.file_field :reference_photo, accept: Communication::REFERENCE_PHOTO_TYPES.join(","),
+                "aria-label": t("execution.reference_photo.title"), ":disabled": "format !== 'task'" %>
+        </section>
+
+        <section class="brief-settings__block" x-show="format === 'task'" x-cloak>
           <h3><%= t("communications.priority") %></h3>
           <div class="brief-choices">
             <% Communication::PRIORITIES.each do |key| %>

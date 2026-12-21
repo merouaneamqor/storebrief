@@ -105,6 +105,9 @@ Rails.application.routes.draw do
   post "inbox/:delivery_id/acknowledgement", to: "broadcast_acknowledgements#create", as: :broadcast_acknowledgement
 
   resources :my_tasks, only: %i[index show]
+  get "today", to: "today#show", as: :today
+  get "today/tasks/:id", to: "today#task", as: :today_task
+  resource :execution_map, only: :show
   resources :communities, only: [ :index, :create, :show, :destroy ] do
     member do
       post :create_post

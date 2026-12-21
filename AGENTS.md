@@ -23,6 +23,7 @@ Primary market for the current product surface: **Morocco retail ops** (French +
 | Morocco / ops domain services | `app/services/vazivo/` |
 | Feature flags on tenant | `app/models/tenant.rb` (`FEATURE_FLAGS`, e.g. `morocco_ops`) |
 | HQ board / store radar | `app/services/vazivo/hq_board.rb`, `radar.rb` |
+| Store "My day" screen / HQ execution map | `app/services/vazivo/today.rb`, `execution_map.rb`, `app/views/today/`, `app/views/execution_maps/` |
 | Playbooks | `app/models/playbook.rb`, `app/controllers/playbooks_controller.rb`, `app/views/playbooks/` |
 | Billing (email + WhatsApp; push free) | `app/services/vazivo/billing.rb`, `app/controllers/billings_controller.rb` |
 | App chrome / nav | `app/views/layouts/application.html.erb` |

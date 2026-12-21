@@ -81,6 +81,18 @@
                 <% end %>
               <% end %>
             <% end %>
+            <% if tenant_feature?(:briefs) && store_user? && current_user.store_org_unit && workflow_navigation_allowed?(:inbox) %>
+              <%= link_to today_path, class: "app-nav-link #{'is-active' if request.path.start_with?('/today')}" do %>
+                <span class="app-nav-link__icon"><%= icon("check-circle") %></span>
+                <span><%= t("execution.today.title") %></span>
+              <% end %>
+            <% end %>
+            <% if tenant_feature?(:briefs) && (hq_user? || area_user?) && user_allows?(:monitor, tenant_wide: hq_user?) && workflow_navigation_allowed?(:monitor) %>
+              <%= link_to execution_map_path, class: "app-nav-link #{'is-active' if request.path.start_with?('/execution_map')}" do %>
+                <span class="app-nav-link__icon"><%= icon("activity") %></span>
+                <span><%= t("execution.map.title") %></span>
+              <% end %>
+            <% end %>
             <% if tenant_feature?(:morocco_ops) && user_allows?(store_user? ? :execute : :monitor) %>
               <%= link_to t("tickets.title"), incident_tickets_path, class: "app-nav-link" %>
             <% end %>

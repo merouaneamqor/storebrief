@@ -95,6 +95,8 @@ class ApplicationController < ActionController::Base
     when "feed_posts", "feed_moderation" then store_user? ? :inbox : :compose
     when "checklist_deliveries", "sync" then :execute
     when "my_tasks", "incident_tickets" then store_user? ? :execute : :monitor
+    when "today" then store_user? ? :inbox : :monitor
+    when "execution_maps" then :monitor
     when "rankings" then store_user? ? :inbox : :reports
     when "vm_missions" then store_user? ? :execute : (action_name.in?(%w[index show review]) ? :verdicts : :compose)
     when "dashboard", "stores", "hq_widgets" then store_user? ? :inbox : :monitor

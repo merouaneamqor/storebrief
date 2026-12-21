@@ -1,0 +1,8 @@
+<% if communication.reference_photo.attached? %>
+  <figure class="reference-photo">
+    <%= image_tag communication.reference_photo,
+          alt: t("execution.reference_photo.alt", title: communication.title),
+          class: "reference-photo__img", loading: "lazy" %>
+    <figcaption class="reference-photo__caption"><%= t("execution.reference_photo.caption") %></figcaption>
+  </figure>
+<% end %>

@@ -1,0 +1,101 @@
+<% content_for :title, "#{t('execution.map.title')} · Vazivo" %>
+
+<header class="radar-head">
+  <div>
+    <h1><%= t("execution.map.title") %></h1>
+    <p class="meta"><%= t("execution.map.lede", days: @map.window_days) %></p>
+  </div>
+  <% if @map.units.any? %>
+    <%= form_with url: execution_map_path, method: :get, local: true, class: "exec-map__filter" do %>
+      <label>
+        <span><%= t("execution.map.filter_label") %></span>
+        <%= select_tag :unit_id,
+              options_for_select([ [ t("execution.map.all_units"), "" ] ] + @map.units.map { |unit| [ unit.name, unit.id ] }, @map.unit_id) %>
+      </label>
+      <button type="submit" class="btn"><%= t("execution.map.apply") %></button>
+    <% end %>
+  <% end %>
+</header>
+
+<% if @map.columns.empty? || @map.rows.empty? %>
+  <%= render "shared/empty_state", icon: "activity", text: t("execution.map.empty") %>
+<% else %>
+  <section class="panel exec-map" aria-labelledby="exec-map-caption">
+    <div class="exec-map__scroll" tabindex="0">
+      <table class="exec-map__table">
+        <caption id="exec-map-caption" class="visually-hidden"><%= t("execution.map.title") %></caption>
+        <thead>
+          <tr>
+            <th scope="col" class="exec-map__store-col"><%= t("execution.map.store") %></th>
+            <% @map.columns.each do |column| %>
+              <th scope="col" class="exec-map__col">
+                <%= link_to column.title, column.path, class: "exec-map__col-link", title: column.title %>
+                <span class="exec-map__kind"><%= t("execution.kinds.#{column.kind}") %></span>
+              </th>
+            <% end %>
+            <th scope="col" class="exec-map__pct"><%= t("execution.map.done_column") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @map.rows.each do |row| %>
+            <tr id="exec-store-<%= row.store.id %>">
+              <th scope="row" class="exec-map__store-col">
+                <% if tenant_feature?(:morocco_ops) %>
+                  <%= link_to row.store.name, store_path(row.store) %>
+                <% else %>
+                  <%= row.store.name %>
+                <% end %>
+                <% if row.area_name.present? %><span class="exec-map__area"><%= row.area_name %></span><% end %>
+              </th>
+              <% row.cells.each_with_index do |cell, index| %>
+                <td class="exec-map__cell">
+                  <% label = t("execution.map.cell_label", store: row.store.name, task: @map.columns[index].title, state: t("execution.map.states.#{cell.state}")) %>
+                  <% if cell.path %>
+                    <%= link_to "", cell.path, class: "exec-cell exec-cell--#{cell.state}", title: label, "aria-label": label %>
+                  <% else %>
+                    <span class="exec-cell exec-cell--none" title="<%= label %>"><span class="visually-hidden"><%= label %></span></span>
+                  <% end %>
+                </td>
+              <% end %>
+              <td class="exec-map__pct"><%= row.percent ? "#{row.percent}%" : "-" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" class="exec-map__store-col"><%= t("execution.map.done_by_task") %></th>
+            <% @map.columns.each do |column| %>
+              <td class="exec-map__pct"><%= column.percent ? "#{column.percent}%" : "-" %></td>
+            <% end %>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <ul class="exec-map__legend" aria-label="<%= t('execution.map.legend') %>">
+      <% %w[done todo late review].each do |state| %>
+        <li><span class="exec-cell exec-cell--<%= state %>" aria-hidden="true"></span> <%= t("execution.map.states.#{state}") %></li>
+      <% end %>
+      <li class="meta"><%= t("execution.map.drill_hint") %></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="exec-overdue-title">
+    <h2 class="section-title" id="exec-overdue-title"><%= t("execution.map.overdue_title", n: @map.overdue_count) %></h2>
+    <% if @map.overdue.any? %>
+      <ul class="list exec-overdue">
+        <% @map.overdue.each do |item| %>
+          <li>
+            <div>
+              <strong><%= item.store.name %></strong> · <%= item.title %>
+              <div class="meta"><%= icon("clock", css_class: "icon icon--sm") %> <%= t("execution.map.overdue_since", time: morocco_due_label(item.due_at) || "-") %></div>
+            </div>
+            <%= link_to t("execution.map.view"), item.path %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="meta"><%= t("execution.map.overdue_empty") %></p>
+    <% end %>
+  </section>
+<% end %>

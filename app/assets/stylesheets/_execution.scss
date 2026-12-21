@@ -1,0 +1,306 @@
+// Store "My day" screen, one-action task screen, reference photo and HQ execution map.
+// Logical properties keep the layout correct in Arabic (right to left).
+
+.today-entry {
+  margin-block: 0 1rem;
+}
+
+.today {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.today__head {
+  margin-block-end: 1rem;
+
+  h1 { margin-block-end: 0.25rem; }
+}
+
+.today__states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-state {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  background: var(--surface);
+}
+
+.today-state--late {
+  color: var(--tone-late);
+  border-color: var(--tone-late);
+  background: var(--tone-late-bg);
+}
+
+.today-state--done {
+  color: var(--tone-done);
+  border-color: var(--tone-done);
+  background: var(--tone-done-bg);
+}
+
+.today__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.today-card--late { border-inline-start-color: var(--tone-late); }
+.today-card--todo { border-inline-start-color: var(--tone-open); }
+
+.today-card__main {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.today-card__thumb {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.today-card__tag {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.today-card--late .today-card__tag { color: var(--tone-late); font-weight: 600; }
+
+.today-card__title {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.today-card__kind { margin: 0.15rem 0 0; }
+
+.today-card__form { margin: 0; }
+
+.today-card__action {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.today__more,
+.today__done {
+  margin-block: 1rem 0;
+}
+
+.today__report {
+  display: flex;
+  width: 100%;
+  min-height: var(--tap);
+  margin-block-start: 1rem;
+  justify-content: center;
+}
+
+.today-task {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.today-task__title { margin-block: 0.25rem; }
+
+.today-task__proof {
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.today-camera {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 9rem;
+  padding: 1rem;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.today-camera:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.today-camera__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.today-task__submit {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: center;
+}
+
+.reference-photo {
+  margin: 1rem 0;
+}
+
+.reference-photo__img {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 20rem;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+}
+
+.reference-photo__caption {
+  margin-block-start: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.exec-map__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+
+  label { display: grid; gap: 0.25rem; }
+}
+
+.exec-map__scroll {
+  overflow-x: auto;
+}
+
+.exec-map__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 0.4rem 0.35rem;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  thead th {
+    font-weight: 500;
+    color: var(--muted);
+    vertical-align: bottom;
+  }
+
+  tfoot th,
+  tfoot td {
+    border-block-start: 1px solid var(--line);
+    color: var(--muted);
+  }
+}
+
+.exec-map__store-col {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-width: 10rem;
+  background: var(--surface);
+  text-align: start !important;
+  font-weight: 500;
+}
+
+.exec-map__area {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.exec-map__col {
+  min-width: 4.5rem;
+  max-width: 7rem;
+}
+
+.exec-map__col-link {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.exec-map__kind {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.exec-map__pct {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.exec-cell {
+  display: inline-block;
+  width: 3.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  vertical-align: middle;
+}
+
+a.exec-cell:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.exec-cell--done { background: var(--tone-done); border-color: var(--tone-done); }
+.exec-cell--late { background: var(--tone-late); border-color: var(--tone-late); }
+.exec-cell--review { background: var(--tone-urgent-bg); border-color: var(--tone-urgent); }
+.exec-cell--todo { background: var(--surface); border-color: var(--muted); }
+.exec-cell--none { background: transparent; border-style: dashed; opacity: 0.5; }
+
+.exec-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  .exec-cell { width: 1rem; height: 1rem; }
+}
+
+.exec-overdue li {
+  align-items: center;
+}
