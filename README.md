@@ -70,6 +70,7 @@ Both are idempotent and run per tenant, so no cron or manual scheduling is neede
 
 - Docker Compose: the `worker` service in `docker-compose.prod.yml` (`./bin/jobs`)
 - Render: the `storebrief-worker` background worker in `render.yaml` (same image, start command `./bin/jobs`, env vars copied from the web service)
+- Kamal: the `job` role in `config/deploy.yml` (see [docs/deploy-kamal-oracle-r2.md](docs/deploy-kamal-oracle-r2.md)). There, push reminders also run from Solid Queue when `PUSH_REMINDERS_SCHEDULE` is set.
 - Locally: `bin/jobs`. The rake tasks `vazivo:recurring` and `vazivo:escalate` remain for one-off manual runs.
 
 ## SAML SSO (per brand)

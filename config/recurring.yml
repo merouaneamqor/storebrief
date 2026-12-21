@@ -19,6 +19,15 @@ default: &default
     queue: default
     schedule: every 30 minutes
     description: Chase overdue store work up the line (24h store, 48h area, 72h HQ)
+<% if ENV["PUSH_REMINDERS_SCHEDULE"].present? %>
+  # Off unless PUSH_REMINDERS_SCHEDULE is set (Kamal deploys). Render runs
+  # `bin/rails push:remind_pending` as its own cron job instead.
+  push_reminders:
+    command: "PushReminder.notify_pending! if WebPushConfig.configured?"
+    queue: default
+    schedule: <%= ENV["PUSH_REMINDERS_SCHEDULE"].to_json %>
+    description: Remind store users about briefs and checklists still pending (Web Push)
+<% end %>
 
 development:
   <<: *default

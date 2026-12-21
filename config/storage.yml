@@ -23,3 +23,22 @@ amazon:
   endpoint: <%= ENV["AWS_S3_ENDPOINT"] %>
   force_path_style: <%= ENV.fetch("AWS_S3_FORCE_PATH_STYLE", "true") %>
   <% end %>
+
+# Cloudflare R2 (S3-compatible, no egress fees). Used by the Kamal deploy:
+# set ACTIVE_STORAGE_SERVICE=cloudflare and provide
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+# Uploads go through Rails (no browser direct upload), so the bucket needs no CORS
+# rule and stays private: photos are served through short-lived signed URLs.
+# R2 encrypts at rest itself and does not take the AES256 upload header above.
+cloudflare:
+  service: S3
+  endpoint: https://<%= ENV["R2_ACCOUNT_ID"] %>.r2.cloudflarestorage.com
+  access_key_id: <%= ENV["R2_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["R2_SECRET_ACCESS_KEY"] %>
+  region: auto
+  bucket: <%= ENV["R2_BUCKET"] %>
+  public: false
+  # Only send checksums S3 strictly requires; recent aws-sdk defaults are not all
+  # supported by R2.
+  request_checksum_calculation: when_required
+  response_checksum_validation: when_required
