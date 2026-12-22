@@ -1,25 +1,27 @@
-# Kamal deploy for one Oracle Cloud Always Free ARM server (Ampere A1, arm64).
+# Kamal deploy for one ARM64 server, set up for a Raspberry Pi at home
+# (64-bit Raspberry Pi OS, 4 GB RAM).
 #
-# Web (Puma), the Solid Queue worker and Postgres all run on the same host.
-# kamal-proxy terminates HTTPS with Let's Encrypt for every host in KAMAL_HOSTS.
-# Uploaded photos go to Cloudflare R2 (ACTIVE_STORAGE_SERVICE=cloudflare).
+# Web (Puma), the Solid Queue worker, Postgres and the nightly backup all run
+# on the Pi. Nothing is opened on your router: a Cloudflare Tunnel (cloudflared)
+# connects out to Cloudflare, Cloudflare serves HTTPS for vazivo.com and every
+# tenant subdomain, and the tunnel hands requests to kamal-proxy over plain HTTP
+# inside the Pi's Docker network. Photos go to Cloudflare R2.
 #
 # Nothing here is a secret. Values that differ per install come from your shell:
-#   KAMAL_SERVER_IP  public IP of the Oracle instance
-#   APP_HOST         apex domain, for example vazivo.ma
-#   KAMAL_HOSTS      every hostname to serve and get a certificate for, comma separated:
-#                    the apex, www and one entry per tenant subdomain
+#   KAMAL_SERVER_IP  the Pi's address on your network, for example 192.168.1.50
+#   KAMAL_SSH_USER   the user you created when flashing the SD card (default: pi)
+#   APP_HOST         apex domain, for example vazivo.com
 # Secrets are listed in .kamal/secrets and read from your shell too.
-# Setup steps: docs/deploy-kamal-oracle-r2.md
+# Setup steps: docs/deploy-kamal-raspberry-pi.md
 <%
-  server_ip   = ENV.fetch("KAMAL_SERVER_IP", "203.0.113.10")
-  app_host    = ENV.fetch("APP_HOST", "vazivo.example.com")
-  proxy_hosts = ENV.fetch("KAMAL_HOSTS", "#{app_host},www.#{app_host}").split(",").map(&:strip).reject(&:empty?)
+  server_ip = ENV.fetch("KAMAL_SERVER_IP", "192.168.1.50")
+  ssh_user  = ENV.fetch("KAMAL_SSH_USER", "pi")
+  app_host  = ENV.fetch("APP_HOST", "vazivo.example.com")
 %>
 
 service: vazivo
 
-# Image name. With the local registry below it never leaves your machine and the server.
+# Image name. With the local registry below it never leaves your machine and the Pi.
 image: vazivo
 
 servers:
@@ -40,8 +42,14 @@ servers:
         PUSH_REMINDERS_SCHEDULE: "every day at 10am"
 
 proxy:
-  ssl: true
-  hosts: <%= proxy_hosts.to_json %>
+  # HTTPS ends at Cloudflare; the tunnel reaches kamal-proxy over HTTP on the
+  # Docker network, so no certificate is needed here. No host list either:
+  # kamal-proxy forwards every hostname (apex, www, any tenant subdomain) and
+  # Rails' own host check (config.hosts from APP_HOST) rejects the rest.
+  ssl: false
+  # Keep the client IP that cloudflared passes on, so Rails' remote_ip (login
+  # rate limits) sees the visitor and not the tunnel.
+  forward_headers: true
   # The Dockerfile starts Puma on port 3000 (no Thruster).
   app_port: 3000
   healthcheck:
@@ -49,20 +57,20 @@ proxy:
     interval: 3
     timeout: 5
 
-# Free option: Kamal starts a Docker registry on your machine and the server
-# pulls the image through the SSH connection. No Docker Hub account needed.
+# Free option: Kamal starts a Docker registry on your machine and the Pi pulls
+# the image through the SSH connection. No Docker Hub account needed.
 registry:
   server: localhost:5555
 
 builder:
   arch: arm64
   # Used only when your machine is not arm64 (Intel/AMD laptops): the image is
-  # built natively on the Oracle server itself instead of under emulation.
-  remote: ssh://ubuntu@<%= server_ip %>
+  # then built on the Pi itself, natively but slowly (allow 15 to 30 minutes).
+  # An Apple Silicon Mac builds it locally in a few minutes.
+  remote: ssh://<%= ssh_user %>@<%= server_ip %>
 
 ssh:
-  # Default user on Oracle's Ubuntu images. Kamal installs Docker with sudo on first setup.
-  user: ubuntu
+  user: <%= ssh_user %>
 
 env:
   clear:
@@ -87,28 +95,30 @@ env:
     - VAPID_PUBLIC_KEY
     - VAPID_PRIVATE_KEY
 
-# Local disk fallback (ACTIVE_STORAGE_SERVICE=local) survives redeploys.
+# Named Docker volume: it lives under Docker's data-root, which the guide moves
+# to the USB stick (/mnt/data/docker). Local disk fallback for ACTIVE_STORAGE_SERVICE=local.
 volumes:
   - "vazivo_storage:/rails/storage"
 
 # Keep the previous release's fingerprinted assets during a deploy.
 asset_path: /rails/public/assets
 
-# First boot runs db:prepare in bin/docker-entrypoint, so give it time.
-deploy_timeout: 120
+# First boot runs db:prepare in bin/docker-entrypoint and a Pi boots Rails slowly.
+deploy_timeout: 180
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole"
+  backup: accessory exec backup --reuse "sh /usr/local/bin/pg-backup-r2 now"
 
 accessories:
   db:
     image: postgres:17
     host: <%= server_ip %>
     # Reachable from the app as vazivo-db on the kamal Docker network.
-    # Bound to localhost only: never open 5432 to the internet.
+    # Bound to the Pi itself only: never expose 5432.
     port: "127.0.0.1:5432:5432"
     env:
       clear:
@@ -116,5 +126,42 @@ accessories:
         POSTGRES_DB: vazivo_production
       secret:
         - POSTGRES_PASSWORD
-    directories:
-      - data:/var/lib/postgresql/data
+    # Named volume (on the USB stick via Docker's data-root), not a folder in
+    # the home directory, which would sit on the SD card.
+    volumes:
+      - "vazivo_pgdata:/var/lib/postgresql/data"
+
+  # Cloudflare Tunnel: outbound connection to Cloudflare, no open router ports.
+  # Public hostnames (APP_HOST and *.APP_HOST -> http://kamal-proxy:80) are set
+  # on the tunnel in the Cloudflare dashboard.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    host: <%= server_ip %>
+    cmd: tunnel --no-autoupdate run
+    env:
+      secret:
+        - TUNNEL_TOKEN
+
+  # Nightly pg_dump of vazivo_production to R2, keeping BACKUP_KEEP_DAYS days.
+  # Run one now with: kamal backup
+  backup:
+    image: postgres:17-alpine
+    host: <%= server_ip %>
+    cmd: sh /usr/local/bin/pg-backup-r2
+    files:
+      - script/pg-backup-r2.sh:/usr/local/bin/pg-backup-r2:ro
+    env:
+      clear:
+        PGHOST: vazivo-db
+        PGUSER: vazivo
+        PGDATABASE: vazivo_production
+        # 02:00 UTC is 03:00 in Casablanca.
+        BACKUP_HOUR_UTC: 2
+        BACKUP_KEEP_DAYS: 14
+        BACKUP_PREFIX: postgres
+      secret:
+        - PGPASSWORD
+        - R2_ACCOUNT_ID
+        - R2_ACCESS_KEY_ID
+        - R2_SECRET_ACCESS_KEY
+        - R2_BACKUP_BUCKET
