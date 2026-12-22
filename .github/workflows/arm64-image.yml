@@ -1,0 +1,37 @@
+name: ARM64 image
+
+# Builds the production Docker image natively on an ARM64 runner, so a change
+# that would break the Raspberry Pi / ARM server deploy (config/deploy.yml,
+# builder arch arm64) fails here instead of during `kamal deploy`.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - Gemfile
+      - Gemfile.lock
+      - config/deploy.yml
+      - .github/workflows/arm64-image.yml
+  push:
+    branches: [ main ]
+    paths:
+      - Dockerfile
+      - Gemfile
+      - Gemfile.lock
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build the production image for linux/arm64
+        run: docker build --platform linux/arm64 --tag vazivo:arm64 .
+
+      - name: Check the image architecture and Ruby
+        run: |
+          docker image inspect vazivo:arm64 --format '{{.Architecture}}' | grep -x arm64
+          docker run --rm --entrypoint uname vazivo:arm64 -m | grep -x aarch64
+          docker run --rm --entrypoint bundle vazivo:arm64 exec ruby -e 'require "pg"; require "vips"; puts RUBY_PLATFORM, Vips.version_string'
