@@ -434,7 +434,7 @@ GEM
       ffi (~> 1.12)
       logger
     ruby2_keywords (0.0.5)
-    rubyzip (3.7.0)
+    rubyzip (3.9.0)
     sass-embedded (1.105.0-aarch64-linux-gnu)
       google-protobuf (~> 4.31)
     sass-embedded (1.105.0-aarch64-linux-musl)
