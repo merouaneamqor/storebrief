@@ -57,14 +57,13 @@ backup() {
   log "done"
 }
 
+# Plain arithmetic on the Unix clock (UTC days are 86400 s), so it does not
+# depend on which `date -d` formats the image's date supports.
 seconds_until_next_run() {
   now=$(date -u +%s)
-  today=$(date -u +%Y-%m-%d)
-  target=$(date -u -d "${today} $(printf '%02d' "$BACKUP_HOUR_UTC"):00:00" +%s)
-  if [ "$target" -le "$now" ]; then
-    target=$((target + 86400))
-  fi
-  echo $((target - now))
+  wait=$(( (BACKUP_HOUR_UTC * 3600 - now % 86400 + 86400) % 86400 ))
+  [ "$wait" -eq 0 ] && wait=86400
+  echo "$wait"
 }
 
 if [ "${1:-}" = "now" ]; then
